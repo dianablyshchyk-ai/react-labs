@@ -16,9 +16,6 @@ export default function OrderDetails({ order, dispatch, onClose }) {
   const headingRef = useRef(null)
   const orderId = order?.id
 
-  // Щойно відкрито інше замовлення, фокус переходить на заголовок панелі:
-  // так панель видно й на вузькому екрані, а програма зчитування з екрана
-  // читає, що відкрилося.
   useEffect(() => {
     if (orderId) headingRef.current.focus()
   }, [orderId])
