@@ -1,20 +1,17 @@
-import { useId } from 'react'
+import { use, useId } from 'react'
 import { flushSync } from 'react-dom'
 import { describeItem } from '../data/menu.js'
+import { QueueDispatchContext } from '../model/queueContext.js'
 
-// Кнопка наступного кроку в кожній колонці, крім «Видані».
 const nextStep = { new: 'Почати', brewing: 'Готово', ready: 'Видати' }
 
-export default function OrderCard({ order, dispatch, onOpen }) {
+export default function OrderCard({ order, onOpen }) {
   const titleId = useId()
+  const dispatch = use(QueueDispatchContext)
   const isBrewing = order.status === 'brewing'
   const allDone = order.items.every((item) => item.done)
   const canCancel = order.status === 'new' || isBrewing
 
-  // Кнопка кроку й «Скасувати замовлення» прибирають картку з колонки разом
-  // із кнопкою, на якій був фокус, і він падає на початок сторінки. Тому
-  // flushSync одразу оновлює сторінку, а фокус переходить на цю саму картку
-  // в новій колонці або, коли замовлення скасовано, на заголовок колонки.
   function handleAdvance(e) {
     const board = e.currentTarget.closest('.board')
     flushSync(() => dispatch({ type: 'order_advanced', orderId: order.id }))
