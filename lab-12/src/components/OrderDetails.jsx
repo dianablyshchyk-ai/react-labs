@@ -21,7 +21,7 @@ export default function OrderDetails({ orderId, onClose }) {
   const headingRef = useRef(null)
 
   useEffect(() => {
-    if (order) headingRef.current.focus()
+    if (order?.id) headingRef.current.focus()
   }, [order?.id])
 
   if (!order) return null
