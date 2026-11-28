@@ -1,22 +1,30 @@
 import { createContext, use } from 'react'
+import { useStore } from 'zustand'
+import { useShallow } from 'zustand/react/shallow'
 
-export const QueueContext = createContext(null)
-export const QueueDispatchContext = createContext(null)
+export const QueueStoreContext = createContext(null)
 
 /** { queue, canUndo, canRedo } з найближчого QueueProvider. */
 export function useQueue() {
-  const value = use(QueueContext)
-  if (!value) {
+  const store = use(QueueStoreContext)
+  if (!store) {
     throw new Error('useQueue must be used within a QueueProvider')
   }
-  return value
+  return useStore(
+    store,
+    useShallow((state) => ({
+      queue: state.history.present,
+      canUndo: state.history.past.length > 0,
+      canRedo: state.history.future.length > 0,
+    })),
+  )
 }
 
 /** dispatch ред'юсера черги з найближчого QueueProvider. */
 export function useQueueDispatch() {
-  const dispatch = use(QueueDispatchContext)
-  if (!dispatch) {
+  const store = use(QueueStoreContext)
+  if (!store) {
     throw new Error('useQueueDispatch must be used within a QueueProvider')
   }
-  return dispatch
+  return useStore(store, (state) => state.dispatch)
 }

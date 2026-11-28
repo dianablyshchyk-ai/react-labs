@@ -1,22 +1,22 @@
-import { useReducer } from 'react'
+import { useState } from 'react'
+import { createStore } from 'zustand'
 import { loadOrders } from '../data/orders.js'
-import { QueueContext, QueueDispatchContext } from './queueContext.js'
+import { QueueStoreContext } from './queueContext.js'
 import { createInitialState, queueReducer } from './queueReducer.js'
 import { createHistory, withUndo } from './withUndo.js'
 
 const undoableQueue = withUndo(queueReducer)
 
-export default function QueueProvider({ children }) {
-  const [history, dispatch] = useReducer(undoableQueue, null, () =>
-    createHistory(createInitialState(loadOrders())),
-  )
-  const queue = history.present
-  const canUndo = history.past.length > 0
-  const canRedo = history.future.length > 0
+function createQueueStore() {
+  return createStore((set) => ({
+    history: createHistory(createInitialState(loadOrders())),
+    dispatch: (action) =>
+      set((state) => ({ history: undoableQueue(state.history, action) })),
+  }))
+}
 
-  return (
-    <QueueContext value={{ queue, canUndo, canRedo }}>
-      <QueueDispatchContext value={dispatch}>{children}</QueueDispatchContext>
-    </QueueContext>
-  )
+export default function QueueProvider({ children }) {
+  const [store] = useState(createQueueStore)
+
+  return <QueueStoreContext value={store}>{children}</QueueStoreContext>
 }
