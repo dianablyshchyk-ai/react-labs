@@ -2,7 +2,6 @@ import { redirect } from 'react-router'
 import { getUser } from '../shared/auth/session.js'
 import { safeRedirect } from '../shared/utils/safeRedirect.js'
 
-
 export function requireUser({ request }) {
   if (!getUser()) {
     const url = new URL(request.url)
