@@ -36,8 +36,7 @@ export function useBooking(sessionId) {
   const session = useQuery(sessionQuery(sessionId))
 
   const book = useMutation({
-    mutationFn: (seats) =>
-      fetchClient.post('/bookings', { sessionId, seats }),
+    mutationFn: (seats) => fetchClient.post('/bookings', { sessionId, seats }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tickets'] })
       queryClient.invalidateQueries({ queryKey: ['sessions'] })
