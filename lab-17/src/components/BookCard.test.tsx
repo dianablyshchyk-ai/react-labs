@@ -1,10 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import type { Book } from '../types'
 import { BookCard } from './BookCard'
 
-const BOOK = {
-  id: 7,
+const BOOK: Book = {
+  id: '7',
   title: 'Брама Європи',
   author: 'Сергій Плохій',
   year: 2015,
@@ -57,6 +58,6 @@ describe('BookCard', () => {
     await user.click(screen.getByRole('button', { name: /В обране/ }))
 
     expect(onToggleFavorite).toHaveBeenCalledTimes(1)
-    expect(onToggleFavorite).toHaveBeenCalledWith(7)
+    expect(onToggleFavorite).toHaveBeenCalledWith('7')
   })
 })
