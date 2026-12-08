@@ -34,13 +34,7 @@ function validate(values: Suggestion): FormErrors {
   return errors
 }
 
-function Field({
-  label,
-  type = 'text',
-  value,
-  error,
-  onChange,
-}: FieldProps) {
+function Field({ label, type = 'text', value, error, onChange }: FieldProps) {
   const id = useId()
   const errorId = `${id}-error`
   return (

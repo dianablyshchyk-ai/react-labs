@@ -32,7 +32,6 @@ export default defineConfig([
     languageOptions: { globals: globals.browser },
   },
   {
-
     files: ['src/**/*.{ts,tsx}'],
     linterOptions: { noInlineConfig: true },
     rules: {

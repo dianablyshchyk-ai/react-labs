@@ -25,9 +25,7 @@ describe('App', () => {
 
     const cards = screen.getAllByRole('article')
     expect(cards).toHaveLength(1)
-    expect(
-      screen.getByRole('article', { name: 'Космос' }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('article', { name: 'Космос' })).toBeInTheDocument()
   })
 
   it('фільтрує книжки за обраним жанром', async () => {
@@ -39,9 +37,7 @@ describe('App', () => {
 
     const cards = screen.getAllByRole('article')
     expect(cards).toHaveLength(3)
-    expect(
-      screen.getByRole('article', { name: 'Космос' }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('article', { name: 'Космос' })).toBeInTheDocument()
     expect(
       screen.queryByRole('article', { name: 'Місто' }),
     ).not.toBeInTheDocument()
@@ -56,23 +52,25 @@ describe('App', () => {
 
     expect(screen.getByText('Обране: 0')).toBeInTheDocument()
 
-    await user.click(within(cosmosCard).getByRole('button', { name: /В обране/ }))
+    await user.click(
+      within(cosmosCard).getByRole('button', { name: /В обране/ }),
+    )
     expect(screen.getByText('Обране: 1')).toBeInTheDocument()
 
     await user.click(within(cityCard).getByRole('button', { name: /В обране/ }))
     expect(screen.getByText('Обране: 2')).toBeInTheDocument()
 
-    await user.click(within(cosmosCard).getByRole('button', { name: /В обране/ }))
+    await user.click(
+      within(cosmosCard).getByRole('button', { name: /В обране/ }),
+    )
     expect(screen.getByText('Обране: 1')).toBeInTheDocument()
   })
 
   it('показує помилку, якщо сервер відповів 500, і завантажує книжки після натискання «Спробувати ще»', async () => {
     server.use(
-      http.get(
-        '/api/books',
-        () => new HttpResponse(null, { status: 500 }),
-        { once: true },
-      ),
+      http.get('/api/books', () => new HttpResponse(null, { status: 500 }), {
+        once: true,
+      }),
     )
 
     const user = userEvent.setup()
