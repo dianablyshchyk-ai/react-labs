@@ -1,54 +1,83 @@
-name: Deploy Lab 17 to Vercel
+name: Lab 17 CI/CD
 
 on:
   push:
     branches:
       - main
     paths:
-      - 'lab-17/**'
-      - '.github/workflows/lab-17.yml'
+      - "lab-17/**"
+      - "package-lock.json"
+      - ".github/workflows/lab-17.yml"
+  pull_request:
+    paths:
+      - "lab-17/**"
+      - "package-lock.json"
+      - ".github/workflows/lab-17.yml"
 
 jobs:
-  deploy:
+  check:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./lab-17
-
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '20'
-          cache: 'npm'
-          cache-dependency-path: ./lab-17/package-lock.json
+          node-version: "lts/*"
+          cache: "npm"
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Build project
-        run: npm run build
+      - name: Lint
+        run: npm run lint -w lab-17
+
+      - name: Format check
+        run: npm run format:check -w lab-17
+
+      - name: Typecheck
+        run: npm run typecheck -w lab-17
+
+      - name: Run tests
+        run: npm run test -w lab-17 -- --run
+
+      - name: Run given tests
+        run: npm run test:given -w lab-17 -- --run
+
+      - name: Test types
+        run: npm run test:types -w lab-17
+
+      - name: Check tests
+        run: npm run check:tests -w lab-17
+
+      - name: Build
+        run: npm run build -w lab-17
+
+  deploy:
+    needs: check
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_LAB_17 }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "lts/*"
 
       - name: Install Vercel CLI
         run: npm install --global vercel@latest
 
       - name: Pull Vercel Environment Information
         run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
-        env:
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_LAB_17 }}
 
       - name: Build Project Artifacts
         run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
-        env:
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_LAB_17 }}
 
       - name: Deploy Project Artifacts to Vercel
         run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
-        env:
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_LAB_17 }}
