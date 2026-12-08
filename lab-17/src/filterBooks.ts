@@ -10,7 +10,6 @@ export function filterBooks(
     (book) =>
       (genre === 'all' || book.genre === genre) &&
       (book.title.toLowerCase().includes(text) ||
-        book.author.toLowerCase().includes(text)) &&
-      false,
+        book.author.toLowerCase().includes(text)),
   )
 }
